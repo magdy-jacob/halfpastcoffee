@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# source clips (large; keep takes locally, frames are what ships)
+/assets-src/**/*.mp4
+/assets-src/**/*.png

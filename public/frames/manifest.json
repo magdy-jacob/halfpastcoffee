@@ -1,0 +1,22 @@
+{
+  "finale": {
+    "count": 101,
+    "dir": "/frames/finale",
+    "poster": "/frames/finale/poster.jpg?v=d872a4a5"
+  },
+  "goodstuff": {
+    "count": 101,
+    "dir": "/frames/goodstuff",
+    "poster": "/frames/goodstuff/poster.jpg?v=4af08714"
+  },
+  "hero": {
+    "count": 101,
+    "dir": "/frames/hero",
+    "poster": "/frames/hero/poster.jpg?v=21db9d37"
+  },
+  "sip": {
+    "count": 101,
+    "dir": "/frames/sip",
+    "poster": "/frames/sip/poster.jpg?v=ad975e27"
+  }
+}

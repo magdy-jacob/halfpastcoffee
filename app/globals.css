@@ -1,26 +1,200 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --cream: #f8eddf;
+  --sand: #f1dcc2;
+  --caramel: #c8874b;
+  --mocha: #6b4227;
+  --espresso: #2b1a11;
+  --ink: #3a2417;
+
+  --nav-h: 5rem;
+  color-scheme: light;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-cream: var(--cream);
+  --color-sand: var(--sand);
+  --color-caramel: var(--caramel);
+  --color-mocha: var(--mocha);
+  --color-espresso: var(--espresso);
+  --color-ink: var(--ink);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-baloo), var(--font-inter), ui-rounded, sans-serif;
+
+  --shadow-soft: 0 24px 48px -20px rgb(43 26 17 / 0.35), 0 6px 14px -6px rgb(43 26 17 / 0.18);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--cream);
+  scroll-padding-top: var(--nav-h);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--caramel);
+  color: var(--cream);
+}
+
+:focus-visible {
+  outline: 2px solid var(--caramel);
+  outline-offset: 3px;
+}
+
+/* ----- Lenis (from lenis/dist/lenis.css) ----- */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+.lenis [data-lenis-prevent],
+.lenis [data-lenis-prevent-wheel],
+.lenis [data-lenis-prevent-touch] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+/* ----- Frame sequence layout -----
+   Heights come from CSS, not JS, so the server render already has the final
+   layout: nothing shifts when the canvas mounts.
+   < 768px: copy stacked above the poster, section grows with its content.
+   >= 768px: full-bleed stage, copy over the render.
+   >= 768px with motion allowed: a sticky stage over a scroll runway. */
+.seq {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+}
+.seq-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+}
+@media (min-width: 768px) {
+  .seq,
+  .seq-stage {
+    display: block;
+    height: 100vh;
+    min-height: 0;
+  }
+  .seq-stage {
+    overflow: hidden;
+  }
+}
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .seq {
+    height: calc(100vh + var(--scroll-len, 2.2) * 100vh);
+  }
+  .seq-stage {
+    position: sticky;
+    top: 0;
+  }
+}
+
+/* Copy that clears out of the way while the render passes behind it.
+   --copy (0-1) is set by FrameSequence from its `copyHidden` window; it stays
+   unset, so the copy stays fully visible, wherever the canvas doesn't play. */
+.seq-fade {
+  opacity: var(--copy, 1);
+  transform: translateY(calc((1 - var(--copy, 1)) * -24px));
+  will-change: opacity, transform;
+}
+/* Fully faded copy must not stay clickable or focusable. */
+.seq-stage[data-copy-hidden] .seq-fade {
+  visibility: hidden;
+}
+
+/* ----- Glossy 3D bubble type -----
+   Three stacked copies of the same text: an extruded base carrying the
+   shadows, a gradient fill on top, and a highlight clipped to the glyphs. */
+.bubble {
+  position: relative;
+  display: inline-block;
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 0.92;
+  letter-spacing: -0.01em;
+}
+.bubble > span {
+  display: block;
+}
+.bubble-base {
+  color: #8a4f26;
+  -webkit-text-stroke: 0.06em #fff4e6;
+  paint-order: stroke fill;
+  text-shadow:
+    0 0.02em 0 #a8653a,
+    0 0.04em 0 #9a5a32,
+    0 0.06em 0 #8a4f2b,
+    0 0.08em 0 #7a4424,
+    0 0.1em 0 #6b3a1f,
+    0 0.13em 0.02em rgb(43 26 17 / 0.45),
+    0 0.3em 0.5em rgb(43 26 17 / 0.22),
+    0.12em 0.45em 0.9em rgb(43 26 17 / 0.16);
+}
+.bubble-fill,
+.bubble-shine {
+  position: absolute;
+  inset: 0;
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+  pointer-events: none;
+}
+.bubble-fill {
+  background-image: linear-gradient(
+    180deg,
+    #f3bd7f 0%,
+    #e0a061 28%,
+    #c8874b 55%,
+    #9c5c30 100%
+  );
+}
+.bubble-shine {
+  background-image: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 0.9) 0%,
+    rgb(255 255 255 / 0.55) 18%,
+    rgb(255 255 255 / 0) 42%
+  );
+  /* Pull the highlight inward so it reads as a reflection inside the glyph. */
+  transform: translateY(0.035em) scale(0.985);
+  transform-origin: 50% 0;
+  mix-blend-mode: screen;
+}
+
+/* ----- Scroll hint ----- */
+@keyframes hint-bounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(6px);
+  }
+}
+.hint-bounce {
+  animation: hint-bounce 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hint-bounce {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
 }
