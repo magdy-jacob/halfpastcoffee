@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
-import CookiePopover from "@/components/CookiePopover";
 import Footer from "@/components/Footer";
 import FrameSequence from "@/components/FrameSequence";
 import HeroCopy, { ScrollHint } from "@/components/HeroCopy";
 import Nav from "@/components/Nav";
+import Reviews from "@/components/Reviews";
 import SectionCopy from "@/components/SectionCopy";
 import SmoothScroll from "@/components/SmoothScroll";
 import { content } from "@/lib/content";
@@ -27,12 +27,12 @@ export default function Home() {
       <Nav />
 
       <main>
-        <FrameSequence id={hero.id} scene="hero" {...getScene("hero")} eager copyHidden={[0.37, 1]} copyRamp={0.25}>
+        <FrameSequence id={hero.id} scene="hero" {...getScene("hero")} eager scrim="strong" copyHidden={[0.5, 0.82]} copyRamp={0.15}>
           <Overlay>
             <div className="seq-fade md:w-[42%] lg:w-[38%]">
               <HeroCopy />
             </div>
-            <div className="seq-fade mt-10 md:absolute md:bottom-8 md:left-1/2 md:mt-0 md:-translate-x-1/2">
+            <div className="seq-fade mt-auto pt-8 md:absolute md:pt-0 md:bottom-8 md:left-1/2 md:-translate-x-1/2">
               <ScrollHint />
             </div>
           </Overlay>
@@ -47,7 +47,7 @@ export default function Home() {
         </FrameSequence>
 
         {/* The orbit swings the takeaway cup behind the copy mid-scrub (frames ~48-68). */}
-        <FrameSequence id={sip.id} scene="sip" {...getScene("sip")} copyHidden={[0.45, 0.68]} copyRamp={0.1}>
+        <FrameSequence id={sip.id} scene="sip" {...getScene("sip")} copyHidden={[0.5, 0.62]} copyRamp={0.1}>
           <Overlay>
             <div className="seq-fade md:w-[40%]">
               <SectionCopy {...sip} />
@@ -64,10 +64,11 @@ export default function Home() {
             </div>
           </Overlay>
         </FrameSequence>
+
+        <Reviews />
       </main>
 
       <Footer altView={nav.classicLink} />
-      <CookiePopover />
     </>
   );
 }

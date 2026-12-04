@@ -15,5 +15,8 @@ export function useMediaQuery(query: string): boolean {
   );
 }
 
-/** Where the scroll-driven canvas plays: >= 768px and motion allowed. Mirrors the `.seq` CSS. */
-export const MOTION_CANVAS_QUERY = "(min-width: 768px) and (prefers-reduced-motion: no-preference)";
+/** Where the scroll-driven canvas plays: any width, unless reduced motion is on. Mirrors the `.seq` CSS. */
+export const MOTION_QUERY = "(prefers-reduced-motion: no-preference)";
+
+/** Phones get every 2nd frame, a lower DPR cap and a product-centred crop. */
+export const PHONE_QUERY = "(max-width: 767px)";

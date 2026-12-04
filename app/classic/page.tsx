@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import CookiePopover from "@/components/CookiePopover";
 import Footer from "@/components/Footer";
 import HeroCopy from "@/components/HeroCopy";
 import Nav from "@/components/Nav";
+import Reviews from "@/components/Reviews";
 import SectionCopy from "@/components/SectionCopy";
 import { content } from "@/lib/content";
 import { getScene, type SceneName } from "@/lib/frames";
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 };
 
 /** A still of the scene, or a soft placeholder until frames exist. Fixed aspect ratio, so no layout shift. */
-function Still({ scene, preload = false }: { scene: SceneName; preload?: boolean }) {
+function Still({ scene }: { scene: SceneName }) {
   const { poster } = getScene(scene);
   return (
     <div className="relative aspect-video overflow-hidden rounded-[2rem] bg-sand shadow-soft">
@@ -24,7 +24,6 @@ function Still({ scene, preload = false }: { scene: SceneName; preload?: boolean
           alt=""
           fill
           sizes="(max-width: 767px) 100vw, 55vw"
-          preload={preload}
           className="object-cover"
         />
       ) : (
@@ -45,7 +44,7 @@ export default function Classic() {
       <main className="pt-(--nav-h)">
         <section id={hero.id} className={row}>
           <HeroCopy />
-          <Still scene="hero" preload />
+          <Still scene="hero" />
         </section>
 
         <section id={goodStuff.id} className={row}>
@@ -64,9 +63,10 @@ export default function Classic() {
             <Still scene="finale" />
           </div>
         </section>
+
+        <Reviews />
       </main>
       <Footer altView={nav.scrollLink} />
-      <CookiePopover />
     </>
   );
 }

@@ -2,17 +2,62 @@ import rawManifest from "@/public/frames/manifest.json";
 
 export type SceneName = "hero" | "goodstuff" | "sip" | "finale";
 
-export type SceneFrames = {
+type ManifestEntry = {
   count: number;
   dir: string;
   poster: string | null;
 };
 
-const manifest = rawManifest as Partial<Record<string, SceneFrames>>;
+/**
+ * How a scene uses its frames. Files are never deleted: a range just limits
+ * which frames are loaded and scrubbed.
+ * - startFrame / endFrame: 1-based, inclusive, matching the file names (0001.webp).
+ * - hold: share of the scroll (0-1) at the end that stays on endFrame.
+ * - focusX: horizontal focal point (0-1) of the product, used to centre the
+ *   cover crop on portrait screens.
+ */
+type SceneRange = {
+  startFrame?: number;
+  endFrame?: number;
+  hold?: number;
+  focusX?: number;
+};
+
+const RANGES: Record<SceneName, SceneRange> = {
+  // Frame 86 hard-cuts back to the wide opening shot; 85 is the push-in peak.
+  hero: { endFrame: 85, hold: 0.15, focusX: 0.66 },
+  goodstuff: { focusX: 0.6 },
+  // Visible cut between frames 41 and 42 (left in for now).
+  sip: { focusX: 0.62 },
+  // Steam is at full height by 56; from 57 it thins and the drinks change.
+  finale: { endFrame: 56, hold: 0.2, focusX: 0.66 },
+};
+
+export type SceneFrames = ManifestEntry & {
+  /** 0-based index of the first and last frame to play. */
+  first: number;
+  last: number;
+  hold: number;
+  focusX: number;
+};
+
+const manifest = rawManifest as Partial<Record<string, ManifestEntry>>;
 
 /** Frame info for a scene; an absent scene reads as zero frames, no poster. */
 export function getScene(scene: SceneName): SceneFrames {
-  return manifest[scene] ?? { count: 0, dir: `/frames/${scene}`, poster: null };
+  const entry = manifest[scene] ?? { count: 0, dir: `/frames/${scene}`, poster: null };
+  const range = RANGES[scene];
+  const first = Math.min(Math.max((range.startFrame ?? 1) - 1, 0), Math.max(entry.count - 1, 0));
+  const last = Math.min(Math.max((range.endFrame ?? entry.count) - 1, first), Math.max(entry.count - 1, 0));
+  return { ...entry, first, last, hold: range.hold ?? 0, focusX: range.focusX ?? 0.5 };
+}
+
+/** 0-based frame indices from `first` to `last` (always included), every `step`th. */
+export function frameIndices(first: number, last: number, step = 1): number[] {
+  const out: number[] = [];
+  for (let i = first; i < last; i += step) out.push(i);
+  out.push(last);
+  return out;
 }
 
 export function frameUrl(dir: string, index: number): string {
@@ -26,15 +71,17 @@ export type FramePool = {
 };
 
 /**
- * Loads `count` frames with at most `concurrency` requests in flight.
+ * Loads the frames at `indices` (0-based) with at most `concurrency` requests
+ * in flight; the result is in the same order as `indices`.
  * Frames are decoded before they count as loaded, so drawing never stalls.
  */
 export function loadFrames(
   dir: string,
-  count: number,
+  indices: readonly number[],
   onProgress: (loaded: number) => void,
   concurrency = 6,
 ): FramePool {
+  const count = indices.length;
   const images: HTMLImageElement[] = new Array(count);
   const inFlight = new Set<HTMLImageElement>();
   let next = 0;
@@ -73,7 +120,7 @@ export function loadFrames(
         cancelled = true;
         rej(new Error(`frame failed to load: ${img.src}`));
       };
-      img.src = frameUrl(dir, index);
+      img.src = frameUrl(dir, indices[index]);
     };
 
     for (let i = 0; i < Math.min(concurrency, count); i++) startNext();

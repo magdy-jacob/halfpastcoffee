@@ -16,15 +16,6 @@ function useScrolledPast(threshold: number) {
   );
 }
 
-function SearchIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-      <circle cx="11" cy="11" r="6.5" />
-      <path d="m20 20-4.2-4.2" />
-    </svg>
-  );
-}
-
 export default function Nav() {
   const { brand, nav } = content;
   const scrolled = useScrolledPast(SCROLL_THRESHOLD);
@@ -64,19 +55,6 @@ export default function Nav() {
         <div className="flex items-center gap-2 sm:gap-3">
           <button
             type="button"
-            aria-label={nav.searchLabel}
-            className="grid size-10 place-items-center rounded-full text-espresso transition-colors hover:bg-espresso/5"
-          >
-            <SearchIcon />
-          </button>
-          <button
-            type="button"
-            className="hidden rounded-full border border-espresso/20 bg-cream px-5 py-2 text-sm font-semibold text-espresso transition-colors hover:border-espresso hover:bg-espresso hover:text-cream sm:inline-flex"
-          >
-            {nav.signIn}
-          </button>
-          <button
-            type="button"
             aria-expanded={open}
             aria-controls="mobile-menu"
             aria-label={open ? nav.menuClose : nav.menuOpen}
@@ -100,12 +78,6 @@ export default function Nav() {
             </li>
           ))}
         </ul>
-        <button
-          type="button"
-          className="mt-3 rounded-full bg-espresso px-6 py-2.5 text-sm font-semibold text-cream sm:hidden"
-        >
-          {nav.signIn}
-        </button>
       </div>
     </header>
   );

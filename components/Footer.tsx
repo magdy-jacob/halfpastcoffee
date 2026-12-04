@@ -48,7 +48,7 @@ export default function Footer({ altView }: { altView?: { label: string; href: s
       </div>
 
       <div className="border-t border-cream/10">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-5 py-6 pr-20 text-xs text-sand/70 lg:px-10 lg:pr-24">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-5 py-6 text-xs text-sand/70 lg:px-10">
           <p>
             © {brand.wordmark}. {footer.legal}
           </p>

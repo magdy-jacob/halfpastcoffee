@@ -68,9 +68,9 @@ html.lenis body {
 /* ----- Frame sequence layout -----
    Heights come from CSS, not JS, so the server render already has the final
    layout: nothing shifts when the canvas mounts.
-   < 768px: copy stacked above the poster, section grows with its content.
-   >= 768px: full-bleed stage, copy over the render.
-   >= 768px with motion allowed: a sticky stage over a scroll runway. */
+   Motion allowed (any width): a sticky full-bleed stage over a scroll runway.
+   Reduced motion >= 768px: one full-bleed screen with the poster.
+   Reduced motion < 768px: copy stacked above the poster. */
 .seq {
   position: relative;
   min-height: 100vh;
@@ -83,7 +83,26 @@ html.lenis body {
   min-height: 100vh;
   min-height: 100svh;
 }
-@media (min-width: 768px) {
+.seq-media {
+  position: relative;
+  flex: 1;
+  min-height: 46svh;
+  overflow: hidden;
+}
+.seq-copy {
+  position: relative;
+  z-index: 10;
+  order: -1;
+}
+/* Fades the top edge of the stacked poster into the copy. */
+.seq-topfade {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 8rem;
+  background: linear-gradient(to bottom, var(--cream), rgb(248 237 223 / 0.6), transparent);
+}
+@media (min-width: 768px), (prefers-reduced-motion: no-preference) {
   .seq,
   .seq-stage {
     display: block;
@@ -93,14 +112,39 @@ html.lenis body {
   .seq-stage {
     overflow: hidden;
   }
+  .seq-media {
+    position: absolute;
+    inset: 0;
+    min-height: 0;
+  }
+  .seq-copy {
+    height: 100%;
+  }
 }
-@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) {
   .seq {
     height: calc(100vh + var(--scroll-len, 2.2) * 100vh);
   }
   .seq-stage {
     position: sticky;
     top: 0;
+  }
+}
+/* Animated phones: copy sits at the top over a cream wash, the product below. */
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  .seq-topfade {
+    height: 58%;
+    background: linear-gradient(
+      to bottom,
+      rgb(248 237 223 / 0.92) 0%,
+      rgb(248 237 223 / 0.78) 50%,
+      rgb(248 237 223 / 0) 100%
+    );
+  }
+}
+@media (min-width: 768px) {
+  .seq-topfade {
+    display: none;
   }
 }
 
@@ -118,8 +162,9 @@ html.lenis body {
 }
 
 /* ----- Glossy 3D bubble type -----
-   Three stacked copies of the same text: an extruded base carrying the
-   shadows, a gradient fill on top, and a highlight clipped to the glyphs. */
+   Three stacked copies of the same text: an extruded base, a gradient fill on
+   top, and a specular highlight clipped to the glyphs. A short 4px extrusion
+   plus one soft drop shadow reads as inflated, not as a die-cut sticker. */
 .bubble {
   position: relative;
   display: inline-block;
@@ -127,6 +172,7 @@ html.lenis body {
   font-weight: 800;
   line-height: 0.92;
   letter-spacing: -0.01em;
+  filter: drop-shadow(0 10px 18px rgba(43, 26, 17, 0.25));
 }
 .bubble > span {
   display: block;
@@ -136,14 +182,10 @@ html.lenis body {
   -webkit-text-stroke: 0.06em #fff4e6;
   paint-order: stroke fill;
   text-shadow:
-    0 0.02em 0 #a8653a,
-    0 0.04em 0 #9a5a32,
-    0 0.06em 0 #8a4f2b,
-    0 0.08em 0 #7a4424,
-    0 0.1em 0 #6b3a1f,
-    0 0.13em 0.02em rgb(43 26 17 / 0.45),
-    0 0.3em 0.5em rgb(43 26 17 / 0.22),
-    0.12em 0.45em 0.9em rgb(43 26 17 / 0.16);
+    0 1px 0 #a8653a,
+    0 2px 0 #95582f,
+    0 3px 0 #824a27,
+    0 4px 0 #6b3a1f;
 }
 .bubble-fill,
 .bubble-shine {
@@ -163,15 +205,16 @@ html.lenis body {
     #9c5c30 100%
   );
 }
+/* Specular highlight: bright along the top of each glyph, gone by ~42%. */
 .bubble-shine {
   background-image: linear-gradient(
-    180deg,
-    rgb(255 255 255 / 0.9) 0%,
-    rgb(255 255 255 / 0.55) 18%,
+    160deg,
+    rgb(255 255 255 / 0.95) 0%,
+    rgb(255 255 255 / 0.6) 18%,
     rgb(255 255 255 / 0) 42%
   );
-  /* Pull the highlight inward so it reads as a reflection inside the glyph. */
-  transform: translateY(0.035em) scale(0.985);
+  /* Pull the highlight inward so it sits inside the glyph, off the stroke. */
+  transform: translateY(0.03em) scale(0.985);
   transform-origin: 50% 0;
   mix-blend-mode: screen;
 }

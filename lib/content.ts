@@ -28,12 +28,9 @@ export const content = {
       { label: "Home", href: "#home" },
       { label: "Coffee", href: "#coffee" },
       { label: "Brewing", href: "#brewing" },
-      // Placeholder: there is no reviews section yet, so this points at Section 03.
-      { label: "Reviews", href: "#brewing" },
+      { label: "Reviews", href: "#reviews" },
       { label: "Shop", href: "#shop" },
     ],
-    searchLabel: "Search",
-    signIn: "Sign in",
     menuOpen: "Open menu",
     menuClose: "Close menu",
     classicLink: { label: "Classic view", href: "/classic" },
@@ -79,7 +76,19 @@ export const content = {
     scene: "finale",
     title: "Ready when you are?",
     body: "Order for pickup in 15 minutes, or get it delivered to your door.",
-    ctas: [{ label: "Order Now", href: "#", variant: "solid" }] satisfies readonly Cta[],
+    ctas: [{ label: "Order Now", href: "#shop", variant: "solid" }] satisfies readonly Cta[],
+  },
+
+  // Placeholder quotes: replace with real reviews before launch.
+  reviews: {
+    id: "reviews",
+    label: "REVIEWS",
+    title: "Happy cups, happy people",
+    quotes: [
+      { quote: "The caramel iced latte is my whole personality now.", name: "Placeholder, regular" },
+      { quote: "Ordered on the bus, picked it up still cold. Perfect.", name: "Placeholder, commuter" },
+      { quote: "Creamy without being sweet. I come back every morning.", name: "Placeholder, local" },
+    ],
   },
 
   // Placeholder details: replace with the real shop's info.
@@ -101,15 +110,6 @@ export const content = {
     legal: "All drinks made happy.",
   },
 
-  cookies: {
-    buttonLabel: "Cookie preferences",
-    title: "Cookie preferences",
-    body: "We only use what the site needs to work. No tracking, no ads.",
-    accept: "Accept",
-    reject: "Reject",
-    accepted: "Preferences saved: accepted.",
-    rejected: "Preferences saved: rejected.",
-  },
 
   loading: "Loading frames",
 } as const;

@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import Image from "next/image";
 import { gsap } from "@/lib/gsap";
-import { loadFrames, type SceneName } from "@/lib/frames";
-import { MOTION_CANVAS_QUERY, useMediaQuery } from "@/lib/media";
+import { frameIndices, loadFrames, type SceneName } from "@/lib/frames";
+import { MOTION_QUERY, PHONE_QUERY, useMediaQuery } from "@/lib/media";
 import { content } from "@/lib/content";
 
 type Props = {
@@ -12,6 +12,13 @@ type Props = {
   count: number;
   dir: string;
   poster: string | null;
+  /** 0-based first and last frame to play (see `getScene`). */
+  first: number;
+  last: number;
+  /** Share of the scroll at the end that holds on the last frame. */
+  hold?: number;
+  /** Product's horizontal focal point (0-1), centred on portrait screens. */
+  focusX?: number;
   /** Extra viewport heights of scroll the sequence spans. */
   scrollLength?: number;
   /** Start loading frames on mount instead of when the section gets near. */
@@ -19,7 +26,7 @@ type Props = {
   /** Section id, used as the nav anchor. */
   id?: string;
   /** Soft cream wash behind the copy so it stays legible over any render. */
-  scrim?: "left" | "top" | "none";
+  scrim?: "left" | "strong" | "top" | "none";
   /**
    * Scrub-progress window [from, to] in which overlay elements marked
    * `seq-fade` are hidden, e.g. while the render passes behind the copy.
@@ -32,8 +39,15 @@ type Props = {
 
 type Status = "loading" | "ready" | "failed";
 
+/** Phones: every 2nd frame and a lower pixel-density cap keep memory and bytes down. */
+const PHONE_STEP = 2;
+const PHONE_DPR = 1.5;
+const DESKTOP_DPR = 2;
+
 const SCRIMS = {
   left: "md:bg-linear-to-r md:from-cream/80 md:via-cream/35 md:via-40% md:to-transparent md:to-65%",
+  // For renders that end with the product (or beans) behind the copy.
+  strong: "md:bg-linear-to-r md:from-cream/95 md:via-cream/75 md:via-35% md:to-transparent md:to-60%",
   top: "md:bg-linear-to-b md:from-cream/80 md:via-cream/30 md:via-30% md:to-transparent md:to-55%",
   none: "",
 } as const;
@@ -43,6 +57,10 @@ export default function FrameSequence({
   count,
   dir,
   poster,
+  first,
+  last,
+  hold = 0,
+  focusX = 0.5,
   scrollLength = 2.2,
   eager = scene === "hero",
   id,
@@ -58,7 +76,8 @@ export default function FrameSequence({
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  const motionAllowed = useMediaQuery(MOTION_CANVAS_QUERY);
+  const motionAllowed = useMediaQuery(MOTION_QUERY);
+  const phone = useMediaQuery(PHONE_QUERY);
   const playable = motionAllowed && count > 0;
 
   const [status, setStatus] = useState<Status>("loading");
@@ -78,6 +97,8 @@ export default function FrameSequence({
     const ctx = canvas?.getContext("2d");
     if (!section || !stage || !canvas || !ctx) return;
 
+    const indices = frameIndices(first, last, phone ? PHONE_STEP : 1);
+    const span = indices.length - 1;
     let frames: HTMLImageElement[] | null = null;
     let drawn = -1;
     let target = 0;
@@ -91,12 +112,14 @@ export default function FrameSequence({
       const scale = Math.max(cw / img.naturalWidth, ch / img.naturalHeight);
       const dw = img.naturalWidth * scale;
       const dh = img.naturalHeight * scale;
-      ctx.drawImage(img, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
+      // Centred from md up; on portrait screens the crop follows the product.
+      const x = phone ? Math.min(0, Math.max(cw - dw, cw / 2 - focusX * dw)) : (cw - dw) / 2;
+      ctx.drawImage(img, x, (ch - dh) / 2, dw, dh);
       drawn = index;
     };
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, phone ? PHONE_DPR : DESKTOP_DPR);
       const { width, height } = stage.getBoundingClientRect();
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
@@ -128,7 +151,9 @@ export default function FrameSequence({
         const copy = Math.min(1, Math.max(0, fadeOut, fadeBack));
         stage.style.setProperty("--copy", copy.toFixed(3));
         stage.toggleAttribute("data-copy-hidden", copy === 0);
-        target = Math.round(proxy.progress * (count - 1));
+        // Frames play over the first (1 - hold) of the scroll, then hold.
+        const fp = hold < 1 ? Math.min(1, p / (1 - hold)) : 1;
+        target = Math.round(fp * span);
         if (target !== drawn) draw(target);
       },
     });
@@ -136,7 +161,7 @@ export default function FrameSequence({
     let pool: ReturnType<typeof loadFrames> | null = null;
     const start = () => {
       if (pool) return;
-      pool = loadFrames(dir, count, setLoaded);
+      pool = loadFrames(dir, indices, setLoaded);
       pool.done.then(
         (images) => {
           frames = images;
@@ -163,7 +188,8 @@ export default function FrameSequence({
             start();
           }
         },
-        { rootMargin: "150% 0px 150% 0px" },
+        // Within reach of the current scene only: the next scene, not the whole page.
+        { rootMargin: phone ? "100% 0px 100% 0px" : "150% 0px 150% 0px" },
       );
       io.observe(section);
     }
@@ -176,11 +202,12 @@ export default function FrameSequence({
       pool?.cancel();
       frames = null;
     };
-  }, [playable, count, dir, scene, eager, hideFrom, hideTo, copyRamp]);
+  }, [playable, phone, first, last, hold, focusX, dir, scene, eager, hideFrom, hideTo, copyRamp]);
 
   const ready = playable && status === "ready";
   const showProgress = playable && status === "loading";
-  const pct = count ? Math.round((loaded / count) * 100) : 0;
+  const total = frameIndices(first, last, phone ? PHONE_STEP : 1).length;
+  const pct = Math.round((loaded / total) * 100);
 
   return (
     <section
@@ -188,11 +215,11 @@ export default function FrameSequence({
       id={id}
       data-scene={scene}
       className="seq"
-      style={{ "--scroll-len": scrollLength } as CSSProperties}
+      style={{ "--scroll-len": scrollLength, "--focus-x": `${focusX * 100}%` } as CSSProperties}
     >
       <div ref={stageRef} className="seq-stage">
-        {/* Media: below the copy on phones, full-bleed behind it from md up. */}
-        <div className="relative min-h-[46svh] flex-1 overflow-hidden md:absolute md:inset-0 md:min-h-0">
+        {/* Media: full-bleed behind the copy; stacked below it on reduced-motion phones. */}
+        <div className="seq-media">
           {poster ? (
             <Image
               src={poster}
@@ -202,7 +229,7 @@ export default function FrameSequence({
               preload={eager}
               loading={eager ? "eager" : "lazy"}
               fetchPriority={eager ? "high" : "auto"}
-              className="object-cover object-[68%_50%] md:object-center"
+              className="object-cover object-[var(--focus-x)_50%] md:object-center"
             />
           ) : (
             <div
@@ -219,13 +246,13 @@ export default function FrameSequence({
             />
           )}
 
-          {/* Fades the top edge of the stacked poster into the copy on phones. */}
-          <div aria-hidden="true" className="absolute inset-x-0 top-0 h-32 bg-linear-to-b from-cream via-cream/60 to-transparent md:hidden" />
+          {/* Phones: cream wash behind the copy at the top of the stage. */}
+          <div aria-hidden="true" className="seq-topfade" />
         </div>
 
         <div aria-hidden="true" className={`pointer-events-none absolute inset-0 hidden md:block ${SCRIMS[scrim]}`} />
 
-        <div className="relative z-10 order-first md:h-full">{children}</div>
+        <div className="seq-copy">{children}</div>
 
         {showProgress && (
           <div
