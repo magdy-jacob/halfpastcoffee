@@ -19,7 +19,7 @@ function Overlay({ children }: { children: ReactNode }) {
 }
 
 export default function Home() {
-  const { hero, goodStuff, sip, finale, nav } = content;
+  const { hero, goodStuff, sip, finale } = content;
 
   return (
     <>
@@ -27,12 +27,21 @@ export default function Home() {
       <Nav />
 
       <main>
-        <FrameSequence id={hero.id} scene="hero" {...getScene("hero")} eager scrim="strong" copyHidden={[0.5, 0.82]} copyRamp={0.15}>
+        <FrameSequence
+          id={hero.id}
+          scene="hero"
+          {...getScene("hero")}
+          eager
+          scrim="strong"
+          copyHidden={[0.5, 0.88]}
+          copyRamp={0.04}
+          hintHide={0.28}
+        >
           <Overlay>
-            <div className="seq-fade md:w-[42%] lg:w-[38%]">
+            <div className="seq-fade copy-wash md:w-[42%] lg:w-[38%]">
               <HeroCopy />
             </div>
-            <div className="seq-fade mt-auto pt-8 md:absolute md:pt-0 md:bottom-8 md:left-1/2 md:-translate-x-1/2">
+            <div className="seq-hint mt-auto pt-8 md:absolute md:pt-0 md:bottom-8 md:left-1/2 md:-translate-x-1/2">
               <ScrollHint />
             </div>
           </Overlay>
@@ -68,7 +77,7 @@ export default function Home() {
         <Reviews />
       </main>
 
-      <Footer altView={nav.classicLink} />
+      <Footer />
     </>
   );
 }

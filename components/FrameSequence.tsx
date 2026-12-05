@@ -19,6 +19,11 @@ type Props = {
   hold?: number;
   /** Product's horizontal focal point (0-1), centred on portrait screens. */
   focusX?: number;
+  /** A visible cut in the source clip, softened with a cross-dissolve across the pair. */
+  cut?: { at: number; blend: number } | null;
+  /** Scrub progress at which the scroll hint has faded out; omit to keep it visible. */
+  hintHide?: number;
+  hintRamp?: number;
   /** Extra viewport heights of scroll the sequence spans. */
   scrollLength?: number;
   /** Start loading frames on mount instead of when the section gets near. */
@@ -61,6 +66,9 @@ export default function FrameSequence({
   last,
   hold = 0,
   focusX = 0.5,
+  cut = null,
+  hintHide,
+  hintRamp = 0.08,
   scrollLength = 2.2,
   eager = scene === "hero",
   id,
@@ -78,6 +86,9 @@ export default function FrameSequence({
 
   const motionAllowed = useMediaQuery(MOTION_QUERY);
   const phone = useMediaQuery(PHONE_QUERY);
+  // Primitives, so the effect below doesn't re-run on a new object identity.
+  const cutAt = cut?.at ?? 0;
+  const cutBlend = cut?.blend ?? 0;
   const playable = motionAllowed && count > 0;
 
   const [status, setStatus] = useState<Status>("loading");
@@ -103,9 +114,7 @@ export default function FrameSequence({
     let drawn = -1;
     let target = 0;
 
-    const draw = (index: number) => {
-      const img = frames?.[index];
-      if (!img) return;
+    const drawFrame = (img: HTMLImageElement) => {
       const cw = canvas.width;
       const ch = canvas.height;
       // object-fit: cover
@@ -115,6 +124,30 @@ export default function FrameSequence({
       // Centred from md up; on portrait screens the crop follows the product.
       const x = phone ? Math.min(0, Math.max(cw - dw, cw / 2 - focusX * dw)) : (cw - dw) / 2;
       ctx.drawImage(img, x, (ch - dh) / 2, dw, dh);
+    };
+
+    const draw = (index: number) => {
+      const img = frames?.[index];
+      if (!img) return;
+      ctx.globalAlpha = 1;
+      drawFrame(img);
+      // A cut in the source clip reads as a jump; dissolve across the pair instead.
+      if (cutAt > 0) {
+        const after = cutAt - 1;
+        const before = after - 1;
+        const from = after - cutBlend;
+        const to = after + cutBlend;
+        const prev = frames?.[before];
+        const next = frames?.[after];
+        if (prev && next && index >= from && index <= to) {
+          const t = Math.min(1, Math.max(0, (index - from) / (to - from)));
+          ctx.globalAlpha = 1;
+          drawFrame(prev);
+          ctx.globalAlpha = t;
+          drawFrame(next);
+          ctx.globalAlpha = 1;
+        }
+      }
       drawn = index;
     };
 
@@ -151,6 +184,10 @@ export default function FrameSequence({
         const copy = Math.min(1, Math.max(0, fadeOut, fadeBack));
         stage.style.setProperty("--copy", copy.toFixed(3));
         stage.toggleAttribute("data-copy-hidden", copy === 0);
+        // The scroll hint leaves once and stays gone, whatever the copy does.
+        const hint = hintHide === undefined ? 1 : Math.min(1, Math.max(0, (hintHide - p) / hintRamp));
+        stage.style.setProperty("--hint", hint.toFixed(3));
+        stage.toggleAttribute("data-hint-hidden", hint === 0);
         // Frames play over the first (1 - hold) of the scroll, then hold.
         const fp = hold < 1 ? Math.min(1, p / (1 - hold)) : 1;
         target = Math.round(fp * span);
@@ -202,7 +239,7 @@ export default function FrameSequence({
       pool?.cancel();
       frames = null;
     };
-  }, [playable, phone, first, last, hold, focusX, dir, scene, eager, hideFrom, hideTo, copyRamp]);
+  }, [playable, phone, first, last, hold, focusX, cutAt, cutBlend, hintHide, hintRamp, dir, scene, eager, hideFrom, hideTo, copyRamp]);
 
   const ready = playable && status === "ready";
   const showProgress = playable && status === "loading";

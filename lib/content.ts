@@ -33,7 +33,6 @@ export const content = {
     ],
     menuOpen: "Open menu",
     menuClose: "Close menu",
-    classicLink: { label: "Classic view", href: "/classic" },
     scrollLink: { label: "Scroll view", href: "/" },
   },
 

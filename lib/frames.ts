@@ -21,14 +21,25 @@ type SceneRange = {
   endFrame?: number;
   hold?: number;
   focusX?: number;
+  cut?: SceneCut;
+};
+
+/**
+ * A visible cut in the source clip. `at` is the 1-based frame number of the
+ * first frame after the jump (frame 42 = the jump sits between 41 and 42), and
+ * `blend` is how many frames either side the cross-dissolve spans.
+ */
+type SceneCut = {
+  at: number;
+  blend: number;
 };
 
 const RANGES: Record<SceneName, SceneRange> = {
   // Frame 86 hard-cuts back to the wide opening shot; 85 is the push-in peak.
   hero: { endFrame: 85, hold: 0.15, focusX: 0.66 },
   goodstuff: { focusX: 0.6 },
-  // Visible cut between frames 41 and 42 (left in for now).
-  sip: { focusX: 0.62 },
+  // Visible cut between frames 41 and 42, dissolved across a few frames.
+  sip: { focusX: 0.62, cut: { at: 42, blend: 3 } },
   // Steam is at full height by 56; from 57 it thins and the drinks change.
   finale: { endFrame: 56, hold: 0.2, focusX: 0.66 },
 };
@@ -39,6 +50,7 @@ export type SceneFrames = ManifestEntry & {
   last: number;
   hold: number;
   focusX: number;
+  cut: SceneCut | null;
 };
 
 const manifest = rawManifest as Partial<Record<string, ManifestEntry>>;
@@ -49,7 +61,7 @@ export function getScene(scene: SceneName): SceneFrames {
   const range = RANGES[scene];
   const first = Math.min(Math.max((range.startFrame ?? 1) - 1, 0), Math.max(entry.count - 1, 0));
   const last = Math.min(Math.max((range.endFrame ?? entry.count) - 1, first), Math.max(entry.count - 1, 0));
-  return { ...entry, first, last, hold: range.hold ?? 0, focusX: range.focusX ?? 0.5 };
+  return { ...entry, first, last, hold: range.hold ?? 0, focusX: range.focusX ?? 0.5, cut: range.cut ?? null };
 }
 
 /** 0-based frame indices from `first` to `last` (always included), every `step`th. */
