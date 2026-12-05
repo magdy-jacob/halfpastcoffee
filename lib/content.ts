@@ -13,14 +13,14 @@ export type Cta = {
 
 export const content = {
   brand: {
-    wordmark: "MOCHI MOCHA",
-    tagline: "Coffee Made Happy",
+    wordmark: "COPPER CUP",
+    tagline: "Slow Roasted, Daily",
   },
 
   meta: {
-    title: "MOCHI MOCHA · Coffee Made Happy",
+    title: "COPPER CUP · Slow Roasted, Daily",
     description:
-      "Small-batch, caramel-kissed coffee pulled fresh every morning. Order for pickup in 15 minutes or get it delivered.",
+      "Small-batch coffee roasted slow and poured fresh every morning. Order for pickup in 15 minutes or get it delivered.",
   },
 
   nav: {
@@ -39,8 +39,8 @@ export const content = {
   hero: {
     id: "home",
     scene: "hero",
-    eyebrow: "SMALL-BATCH, MADE HAPPY",
-    title: "OH, HELLO COFFEE!",
+    eyebrow: "SMALL-BATCH, ROASTED DAILY",
+    title: "COFFEE, MEET MORNING",
     body: "Creamy, caramel-kissed cups pulled fresh every morning. Order in two taps.",
     ctas: [
       { label: "Order Now", href: "#shop", variant: "solid" },
@@ -53,7 +53,7 @@ export const content = {
     id: "coffee",
     scene: "goodstuff",
     label: "SECTION 02",
-    title: "THE GOOD STUFF",
+    title: "THE SLOW POUR",
     body: "Espresso poured slow over cold milk and house-made caramel. No syrups you can't pronounce, no shortcuts, just the good stuff in every glass.",
     ctas: [
       { label: "Order Now", href: "#shop", variant: "solid" },
@@ -65,15 +65,15 @@ export const content = {
     id: "brewing",
     scene: "sip",
     label: "SECTION 03",
-    title: "SIP SIP HOORAY",
-    body: "Iced, hot, or straight from the takeaway cup on the way to work. Three sizes, one promise: it's made happy.",
+    title: "YOUR CUP, YOUR WAY",
+    body: "Iced, hot, or straight from the cup on the way to work. Three sizes, one roast.",
     ctas: [{ label: "See the menu", href: "#shop", variant: "solid" }] satisfies readonly Cta[],
   },
 
   finale: {
     id: "shop",
     scene: "finale",
-    title: "Ready when you are?",
+    title: "YOUR CUP IS WAITING",
     body: "Order for pickup in 15 minutes, or get it delivered to your door.",
     ctas: [{ label: "Order Now", href: "#shop", variant: "solid" }] satisfies readonly Cta[],
   },
@@ -82,7 +82,7 @@ export const content = {
   reviews: {
     id: "reviews",
     label: "REVIEWS",
-    title: "Happy cups, happy people",
+    title: "What regulars say",
     quotes: [
       { quote: "The caramel iced latte is my whole personality now.", name: "Placeholder, regular" },
       { quote: "Ordered on the bus, picked it up still cold. Perfect.", name: "Placeholder, commuter" },
@@ -106,7 +106,7 @@ export const content = {
       { label: "TikTok", href: "#" },
       { label: "X", href: "#" },
     ],
-    legal: "All drinks made happy.",
+    legal: "Roasted slow, poured fresh.",
   },
 
 
