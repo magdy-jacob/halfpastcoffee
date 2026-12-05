@@ -161,6 +161,38 @@ html.lenis body {
   visibility: hidden;
 }
 
+/* The scroll hint fades once on its own curve and never comes back, whatever
+   the copy does. --hint is set by FrameSequence from `hintHide`. */
+.seq-hint {
+  opacity: var(--hint, 1);
+  will-change: opacity;
+}
+.seq-stage[data-hint-hidden] .seq-hint {
+  visibility: hidden;
+}
+
+/* Phones: a cream veil behind the copy so it stays readable while the render
+   moves under it (the desktop scrim is md-only). */
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  .copy-wash {
+    position: relative;
+  }
+  .copy-wash::before {
+    content: "";
+    position: absolute;
+    inset: -1.5rem -1.25rem -1.25rem;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(
+      to bottom,
+      var(--cream) 0%,
+      rgb(248 237 223 / 0.94) 55%,
+      rgb(248 237 223 / 0.8) 82%,
+      rgb(248 237 223 / 0) 100%
+    );
+  }
+}
+
 /* ----- Glossy 3D bubble type -----
    Three stacked copies of the same text: an extruded base, a gradient fill on
    top, and a specular highlight clipped to the glyphs. A short 4px extrusion
