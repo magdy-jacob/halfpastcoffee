@@ -1,4 +1,4 @@
-# MOCHI MOCHA: build brief for Claude Code + Higgsfield
+# HALF PAST: build brief for Claude Code + Higgsfield
 
 Scroll-driven coffee site in the style of the reel. You (Magdy) run everything below in Claude Code on your machine; Higgsfield generates the stills and clips; I build, test and deploy the code with you afterwards.
 
@@ -8,8 +8,8 @@ Scroll-driven coffee site in the style of the reel. You (Magdy) run everything b
 
 1. Create the project:
    ```bash
-   npx create-next-app@latest mochi-mocha --ts --tailwind --app --eslint
-   cd mochi-mocha
+   npx create-next-app@latest halfpastcoffee --ts --tailwind --app --eslint
+   cd halfpastcoffee
    npm i gsap lenis
    ```
 2. Save this file into the repo as `BRIEF.md` (Claude Code reads it by name).
@@ -37,7 +37,7 @@ STACK
 - GSAP + ScrollTrigger (npm i gsap) and Lenis (npm i lenis). No other animation libraries, no 3D engine, no Framer Motion.
 
 BRAND
-- Wordmark: MOCHI MOCHA. Tagline under it: "Coffee Made Happy".
+- Wordmark: HALF PAST. Tagline under it: "Slow Roasted, Daily".
 - Palette as CSS variables in app/globals.css:
   --cream:#F8EDDF; --sand:#F1DCC2; --caramel:#C8874B; --mocha:#6B4227; --espresso:#2B1A11; --ink:#3A2417;
 - Fonts via next/font: display = Baloo 2 (700/800) for headlines and the bubble hero, body = Inter (400/500/600).
@@ -216,6 +216,6 @@ assets-src/
 
 ## 5. Three things to know before you spend credits
 
-1. **The name.** MOCHI MOCHA is another studio's demo brand in that reel. For a private demo to show Malek's client it's fine, but the moment it goes public, or if that client keeps the name, swap the wordmark and the copy, otherwise the first thing anyone says is "this is a copy of that reel". The layout and the technique are fair game; the name and the exact renders are not.
+1. **The name.** The site now runs as HALF PAST with its own wordmark and copy, so nothing on it carries another studio's brand. The layout and the technique are what was borrowed; the name, the copy and the renders are ours. Keep it that way if this ever goes public.
 2. **Credits.** Each scene is a paid generation and usually takes 1-3 tries. Approve the still before animating it, and ask Claude Code for the credit cost every single time. There is no hard cap on the account, only your instruction.
 3. **First clip will not look like the reel.** The reel is a studio's showreel take, not a first attempt. The prompts above are tuned for composition and lighting; judge the still, re-roll the video, and only then cut frames.
