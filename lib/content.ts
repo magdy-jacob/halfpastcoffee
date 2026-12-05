@@ -13,12 +13,12 @@ export type Cta = {
 
 export const content = {
   brand: {
-    wordmark: "COPPER CUP",
+    wordmark: "HALF PAST",
     tagline: "Slow Roasted, Daily",
   },
 
   meta: {
-    title: "COPPER CUP · Slow Roasted, Daily",
+    title: "HALF PAST · Slow Roasted, Daily",
     description:
       "Small-batch coffee roasted slow and poured fresh every morning. Order for pickup in 15 minutes or get it delivered.",
   },
