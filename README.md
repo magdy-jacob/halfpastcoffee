@@ -1,4 +1,4 @@
-# COPPER CUP: Slow Roasted, Daily
+# HALF PAST: Slow Roasted, Daily
 
 A scroll-driven product site. Four AI-rendered clips are cut into WebP frames and scrubbed on a `<canvas>` as you scroll. All words are real HTML on top of the canvas.
 
@@ -7,7 +7,7 @@ A scroll-driven product site. Four AI-rendered clips are cut into WebP frames an
 
 Stack: Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · GSAP + ScrollTrigger · Lenis.
 
-> **Branding.** COPPER CUP is an invented demo brand; the wordmark, tagline and copy are original to this build. The scroll technique is inspired by public scroll-driven product sites. No other studio's name, logo or copy is used. All copy lives in `lib/content.ts`.
+> **Branding.** HALF PAST is an invented demo brand; the wordmark, tagline and copy are original to this build. The scroll technique is inspired by public scroll-driven product sites. No other studio's name, logo or copy is used. All copy lives in `lib/content.ts`.
 
 ## Run it
 
