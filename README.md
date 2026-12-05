@@ -1,13 +1,13 @@
-# MOCHI MOCHA: Coffee Made Happy
+# COPPER CUP: Slow Roasted, Daily
 
 A scroll-driven product site. Four AI-rendered clips are cut into WebP frames and scrubbed on a `<canvas>` as you scroll. All words are real HTML on top of the canvas.
 
 - `/`: the scroll experience (GSAP ScrollTrigger + Lenis, canvas frame sequences)
-- `/classic`: the same copy as a plain page with static images and no animation, the fallback for reduced-motion visitors. It isn't in the nav; the footer links to it.
+- `/classic`: the same copy as a plain page with static images and no animation, the fallback for reduced-motion visitors. It isn't in the nav and nothing links to it; the URL still works.
 
 Stack: Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · GSAP + ScrollTrigger · Lenis.
 
-> **Name notice.** MOCHI MOCHA is a demo brand from another studio's reel. Keep this build private. Before any public deploy, change the wordmark and copy in `lib/content.ts`.
+> **Branding.** COPPER CUP is an invented demo brand; the wordmark, tagline and copy are original to this build. The scroll technique is inspired by public scroll-driven product sites. No other studio's name, logo or copy is used. All copy lives in `lib/content.ts`.
 
 ## Run it
 
